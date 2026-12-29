@@ -1,6 +1,7 @@
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
+import shutil
 from urllib.parse import urlparse
 
 import yt_dlp
@@ -97,6 +98,15 @@ def build_ytdlp_hooks(
     return progress_hook, postprocessor_hook, state
 
 
+def detect_js_runtimes() -> dict[str, dict[str, str]]:
+    runtimes: dict[str, dict[str, str]] = {}
+    for runtime in ("deno", "node", "bun"):
+        executable = shutil.which(runtime)
+        if executable:
+            runtimes[runtime] = {"path": executable}
+    return runtimes
+
+
 def run_ytdlp(
     url: str,
     base_opts: dict,
@@ -110,13 +120,20 @@ def run_ytdlp(
     before = snapshot_dir(out_dir)
 
     progress_hook, postprocessor_hook, state = build_ytdlp_hooks(on_progress, on_done)
+    js_runtimes = detect_js_runtimes()
     opts = {
         **base_opts,
         "quiet": True,
         "no_warnings": True,
+        "noprogress": True,
+        "concurrent_fragment_downloads": 8,
+        "retries": 5,
+        "fragment_retries": 5,
         "progress_hooks": [progress_hook],
         "postprocessor_hooks": [postprocessor_hook],
     }
+    if js_runtimes:
+        opts["js_runtimes"] = js_runtimes
 
     with yt_dlp.YoutubeDL(opts) as ydl:
         info = ydl.extract_info(url, download=True)

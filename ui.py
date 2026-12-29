@@ -210,13 +210,15 @@ def print_status(message: str, marker: str = "◆", color: str = PINK) -> None:
 def render_progress(label: str, fraction: float, detail: str = "", width: int = 22) -> None:
     pct = f"{max(0.0, min(1.0, fraction)) * 100:5.1f}%" if fraction > 0 else "  ---%"
     bar = pixel_bar(fraction, width)
-    sys.stdout.write(f"\r  {colorize(CYAN, label)} {bar} {colorize(WHITE, pct)} {colorize(DIM, detail)}   ")
+    clear_eol = "\033[K" if USE_COLOR else ""
+    sys.stdout.write(f"\r  {colorize(CYAN, label)} {bar} {colorize(WHITE, pct)} {colorize(DIM, detail)}{clear_eol}")
     sys.stdout.flush()
 
 
 def finish_progress(detail: str = "DONE", width: int = 22) -> None:
     bar = pixel_bar(1.0, width)
-    sys.stdout.write(f"\r  {colorize(GREEN_BOLD, 'DONE')} {bar} {colorize(GREEN_BOLD, '100.0%')} {colorize(DIM, detail)}      \n")
+    clear_eol = "\033[K" if USE_COLOR else ""
+    sys.stdout.write(f"\r  {colorize(GREEN_BOLD, 'DONE')} {bar} {colorize(GREEN_BOLD, '100.0%')} {colorize(DIM, detail)}{clear_eol}\n")
     sys.stdout.flush()
 
 

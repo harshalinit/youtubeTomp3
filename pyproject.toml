@@ -10,6 +10,6 @@ dependencies = [
     "dotenv>=0.9.9",
     "instaloader>=4.16.2,<5.0.0",
     "python-dotenv>=1.1.1,<2.0.0",
-    "yt-dlp>=2026.8.19,<2027.0.0",
+    "yt-dlp[default]>=2026.12.12,<2027.0.0",
 ]
 
