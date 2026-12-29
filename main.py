@@ -28,7 +28,7 @@ def build_boot_checks(settings: Settings) -> list[tuple[str, bool, str]]:
 
 def execute_download(
     platform: str,
-    ig_mode: str | None,
+    mode: str,
     url: str,
     settings: Settings,
 ) -> DownloadResult:
@@ -38,10 +38,13 @@ def execute_download(
 
     print()
     if platform == "youtube":
+        if mode == "video":
+            ui.print_status("YOUTUBE VIDEO EXTRACT (bestvideo + bestaudio → MP4)", "►", ui.CYAN_BOLD)
+            return youtube_service.download_video(url, settings, on_progress=on_progress, on_done=on_done)
         ui.print_status(f"YOUTUBE AUDIO EXTRACT (bestaudio → {settings.mp3_quality}k MP3)", "►", ui.CYAN_BOLD)
         return youtube_service.download_mp3(url, settings, on_progress=on_progress, on_done=on_done)
 
-    if ig_mode == "audio":
+    if mode == "audio":
         ui.print_status(f"INSTAGRAM AUDIO EXTRACT (bestaudio → {settings.mp3_quality}k MP3)", "►", ui.PINK)
         return instagram_service.download_mp3(url, settings, on_progress=on_progress, on_done=on_done)
 
@@ -69,12 +72,10 @@ def run() -> None:
             ui.print_goodbye("POWERING DOWN...")
             break
 
-        ig_mode = None
-        if platform == "instagram":
-            ig_mode = ui.ask_instagram_mode()
-            if ig_mode is None:
-                print()
-                continue
+        mode = ui.ask_youtube_mode() if platform == "youtube" else ui.ask_instagram_mode()
+        if mode is None:
+            print()
+            continue
 
         print()
         raw_url = ui.prompt_input("INSERT URL")
@@ -85,7 +86,7 @@ def run() -> None:
         url = normalize_url(raw_url)
         start = time.perf_counter()
         try:
-            result = execute_download(platform, ig_mode, url, settings)
+            result = execute_download(platform, mode, url, settings)
             elapsed = time.perf_counter() - start
             ui.render_stage_clear(result.label, result.destination, result.files, elapsed)
         except Exception as exc:

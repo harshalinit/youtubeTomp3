@@ -43,6 +43,18 @@ PLATFORM_CHOICES = {
     "instagram": "instagram",
 }
 
+YT_MODE_CHOICES = {
+    "": "video",
+    "1": "video",
+    "v": "video",
+    "video": "video",
+    "mp4": "video",
+    "2": "audio",
+    "a": "audio",
+    "audio": "audio",
+    "mp3": "audio",
+}
+
 IG_MODE_CHOICES = {
     "": "media",
     "1": "media",
@@ -219,13 +231,35 @@ def _render_menu(title: str, border: str, title_color: str, items: list[tuple[st
     print()
 
 
+def _ask_mode(
+    title: str,
+    border: str,
+    title_color: str,
+    items: list[tuple[str, str, str, str]],
+    choices: dict[str, str],
+    invalid_colors: tuple[str, str],
+) -> str | None:
+    print()
+    _render_menu(title, border, title_color, items)
+    while True:
+        choice = prompt_input("SELECT MODE [1/2/B]").lower()
+        if choice in choices:
+            return choices[choice]
+        if choice in ("b", "back"):
+            return None
+        print(
+            f"  {colorize(ORANGE, 'INVALID INPUT!')} Pick "
+            f"{colorize(invalid_colors[0], '1')}, {colorize(invalid_colors[1], '2')}, or {colorize(RED, 'B')}."
+        )
+
+
 def ask_platform() -> str | None:
     _render_menu(
         "SELECT PLATFORM",
         CYAN,
         CYAN_BOLD,
         [
-            ("[1]", YELLOW_BOLD, "YOUTUBE  ", "· MAX QUALITY MP3 (320k)"),
+            ("[1]", YELLOW_BOLD, "YOUTUBE  ", "· MAX VIDEO / MP3 (320k)"),
             ("[2]", PINK, "INSTAGRAM", "· REEL / PHOTO / CAROUSEL"),
             ("[Q]", RED, "EXIT", ""),
         ],
@@ -239,9 +273,23 @@ def ask_platform() -> str | None:
         print(f"  {colorize(ORANGE, 'INVALID INPUT!')} Pick {colorize(YELLOW_BOLD, '1')}, {colorize(PINK, '2')}, or {colorize(RED, 'Q')}.")
 
 
+def ask_youtube_mode() -> str | None:
+    return _ask_mode(
+        "YOUTUBE MODE",
+        CYAN,
+        CYAN_BOLD,
+        [
+            ("[1]", YELLOW_BOLD, "MAX VIDEO ", "· BEST VIDEO + AUDIO MP4 (default)"),
+            ("[2]", CYAN, "AUDIO ONLY", "· 320k MP3 WITH THUMBNAIL"),
+            ("[B]", RED, "BACK", ""),
+        ],
+        YT_MODE_CHOICES,
+        (YELLOW_BOLD, CYAN),
+    )
+
+
 def ask_instagram_mode() -> str | None:
-    print()
-    _render_menu(
+    return _ask_mode(
         "INSTAGRAM MODE",
         PINK,
         MAGENTA_BOLD,
@@ -250,14 +298,9 @@ def ask_instagram_mode() -> str | None:
             ("[2]", CYAN, "AUDIO ONLY", "· 320k MP3 FROM REEL / VIDEO"),
             ("[B]", RED, "BACK", ""),
         ],
+        IG_MODE_CHOICES,
+        (YELLOW_BOLD, CYAN),
     )
-    while True:
-        choice = prompt_input("SELECT MODE [1/2/B]").lower()
-        if choice in IG_MODE_CHOICES:
-            return IG_MODE_CHOICES[choice]
-        if choice in ("b", "back"):
-            return None
-        print(f"  {colorize(ORANGE, 'INVALID INPUT!')} Pick {colorize(YELLOW_BOLD, '1')}, {colorize(CYAN, '2')}, or {colorize(RED, 'B')}.")
 
 
 def ask_continue() -> bool:
